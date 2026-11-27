@@ -16,9 +16,14 @@ from pathlib import Path
 def main() -> None:
     here = Path(__file__).resolve().parent
     source = here / "entry.png"
+    if not source.is_file():
+        raise SystemExit(f"missing entry image: {source}")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, out_dir / "entry.png")
+    target = out_dir / "entry.png"
+    shutil.copyfile(source, target)
+    if target.stat().st_size != source.stat().st_size:
+        raise SystemExit("copied image size mismatch")
 
 
 if __name__ == "__main__":
